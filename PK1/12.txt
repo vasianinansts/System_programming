@@ -1,0 +1,6 @@
+cd sandbox
+du -k Task_1 Task_2 Task_3
+mv Task_1 Task_first
+mv Task_2 Task_second
+mv Task_3 Task_third
+cat Task_first >> Task_third

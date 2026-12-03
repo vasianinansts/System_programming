@@ -1,0 +1,6 @@
+  Задание                                          Параметры
+0        1  S=yYVdeqpJSTVCbxBwsYMjXQOOKujAPLMXdJMFKy
+1        2                         [*, N=91, M =7, K = 13]
+2        3                                             -
+3        4                                    N=4253155976
+4        5                                             -

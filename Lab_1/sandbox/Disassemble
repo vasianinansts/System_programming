@@ -1,26 +1,25 @@
+--- Vasianina ---
 Dump of assembler code for function _start:
-   0x08049000 <+0>:	mov    $0x4,%eax
-   0x08049005 <+5>:	mov    $0x1,%ebx
-   0x0804900a <+10>:	mov    $0x804a000,%ecx
-   0x0804900f <+15>:	mov    $0xa,%edx
-   0x08049014 <+20>:	int    $0x80
-   0x08049016 <+22>:	mov    $0x4,%eax
-   0x0804901b <+27>:	mov    $0x1,%ebx
-   0x08049020 <+32>:	mov    $0x804a00a,%ecx
-   0x08049025 <+37>:	mov    $0xa,%edx
-   0x0804902a <+42>:	int    $0x80
-   0x0804902c <+44>:	mov    $0x4,%eax
-   0x08049031 <+49>:	mov    $0x1,%ebx
-   0x08049036 <+54>:	mov    $0x804a014,%ecx
-   0x0804903b <+59>:	mov    $0xe,%edx
-   0x08049040 <+64>:	int    $0x80
-   0x08049042 <+66>:	mov    $0x1,%eax
-   0x08049047 <+71>:	xor    %ebx,%ebx
-   0x08049049 <+73>:	int    $0x80
+   0x08049025 <+0>:	mov    $0x4,%eax
+   0x0804902a <+5>:	mov    $0x1,%ebx
+   0x0804902f <+10>:	mov    $0x804900b,%ecx
+   0x08049034 <+15>:	mov    $0xa,%edx
+   0x08049039 <+20>:	int    $0x80
+   0x0804903b <+22>:	mov    $0x4,%eax
+   0x08049040 <+27>:	mov    $0x1,%ebx
+   0x08049045 <+32>:	mov    $0x8049000,%ecx
+   0x0804904a <+37>:	mov    $0xa,%edx
+   0x0804904f <+42>:	int    $0x80
+   0x08049051 <+44>:	mov    $0x4,%eax
+   0x08049056 <+49>:	mov    $0x1,%ebx
+   0x0804905b <+54>:	mov    $0x8049016,%ecx
+   0x08049060 <+59>:	mov    $0xe,%edx
+   0x08049065 <+64>:	int    $0x80
+   0x08049067 <+66>:	mov    $0x1,%eax
+   0x0804906c <+71>:	mov    $0x0,%ebx
+   0x08049071 <+76>:	int    $0x80
 End of assembler dump.
-
---- C_version Disassemble ---
-
+--- C_version ---
 
 This GDB supports auto-downloading debuginfo from the following URLs:
   <https://debuginfod.ubuntu.com>
@@ -28,35 +27,19 @@ Enable debuginfod for this session? (y or [n]) [answered N; input not from termi
 Debuginfod has been disabled.
 To make this setting permanent, add 'set debuginfod enabled off' to .gdbinit.
 Dump of assembler code for function main:
-   0x0000118d <+0>:	lea    0x4(%esp),%ecx
-   0x00001191 <+4>:	and    $0xfffffff0,%esp
-   0x00001194 <+7>:	push   -0x4(%ecx)
-   0x00001197 <+10>:	push   %ebp
-   0x00001198 <+11>:	mov    %esp,%ebp
-   0x0000119a <+13>:	push   %ebx
-   0x0000119b <+14>:	push   %ecx
-   0x0000119c <+15>:	call   0x1090 <__x86.get_pc_thunk.bx>
-   0x000011a1 <+20>:	add    $0x2e37,%ebx
-   0x000011a7 <+26>:	sub    $0xc,%esp
-   0x000011aa <+29>:	lea    -0x1fd0(%ebx),%eax
-   0x000011b0 <+35>:	push   %eax
-   0x000011b1 <+36>:	call   0x1040 <puts@plt>
-   0x000011b6 <+41>:	add    $0x10,%esp
-   0x000011b9 <+44>:	sub    $0xc,%esp
-   0x000011bc <+47>:	lea    -0x1fc6(%ebx),%eax
-   0x000011c2 <+53>:	push   %eax
-   0x000011c3 <+54>:	call   0x1040 <puts@plt>
-   0x000011c8 <+59>:	add    $0x10,%esp
-   0x000011cb <+62>:	sub    $0xc,%esp
-   0x000011ce <+65>:	lea    -0x1fbc(%ebx),%eax
-   0x000011d4 <+71>:	push   %eax
-   0x000011d5 <+72>:	call   0x1040 <puts@plt>
-   0x000011da <+77>:	add    $0x10,%esp
-   0x000011dd <+80>:	mov    $0x0,%eax
-   0x000011e2 <+85>:	lea    -0x8(%ebp),%esp
-   0x000011e5 <+88>:	pop    %ecx
-   0x000011e6 <+89>:	pop    %ebx
-   0x000011e7 <+90>:	pop    %ebp
-   0x000011e8 <+91>:	lea    -0x4(%ecx),%esp
-   0x000011eb <+94>:	ret
+   0x0000000000001149 <+0>:	endbr64
+   0x000000000000114d <+4>:	push   %rbp
+   0x000000000000114e <+5>:	mov    %rsp,%rbp
+   0x0000000000001151 <+8>:	lea    0xeac(%rip),%rax        # 0x2004
+   0x0000000000001158 <+15>:	mov    %rax,%rdi
+   0x000000000000115b <+18>:	call   0x1050 <puts@plt>
+   0x0000000000001160 <+23>:	lea    0xea7(%rip),%rax        # 0x200e
+   0x0000000000001167 <+30>:	mov    %rax,%rdi
+   0x000000000000116a <+33>:	call   0x1050 <puts@plt>
+   0x000000000000116f <+38>:	lea    0xea2(%rip),%rax        # 0x2018
+   0x0000000000001176 <+45>:	mov    %rax,%rdi
+   0x0000000000001179 <+48>:	call   0x1050 <puts@plt>
+   0x000000000000117e <+53>:	mov    $0x0,%eax
+   0x0000000000001183 <+58>:	pop    %rbp
+   0x0000000000001184 <+59>:	ret
 End of assembler dump.
