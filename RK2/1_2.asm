@@ -138,28 +138,20 @@ _start:
 	dec edx
 
 .check:
-	; Беззнаковое сравнение также ловит -1 при шаге влево или вверх
-	cmp ecx, [last_x]
-	ja .draw
-	cmp edx, [last_y]
-	ja .draw
-	mov [x], ecx
-	mov [y], edx
+    cmp ecx, [last_x]
+    ja .collision ; Шаг за левую или правую границу
 
-	; Край экрана — первая или последняя строка либо столбец
-	cmp ecx, 0
-	je .collision
-	cmp ecx, [last_x]
-	je .collision
-	cmp edx, 0
-	je .collision
-	cmp edx, [last_y]
-	jne .draw
+    cmp edx, [last_y]
+    ja .collision ; Шаг за верхнюю или нижнюю границу
+
+    mov [x], ecx
+    mov [y], edx
+    jmp .draw
 
 .collision:
-	; Меняем цвет сразу после шага на край экрана
-	xor dword [color], PAIR_WHITE xor PAIR_CYAN
-	jmp .draw
+    ; Остаёмся в прежней клетке и переключаем белый цвет на голубой или обратно
+    xor dword [color], PAIR_WHITE xor PAIR_CYAN
+    jmp .draw
 
 .exit:
 	call endwin

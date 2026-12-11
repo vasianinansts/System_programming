@@ -7,14 +7,13 @@ format ELF64
 
 	public _start
 
-	COUNT        = 613
-	MAX_VALUE    = 1000          ; числа от 0 до MAX_VALUE-1
-	THREADS      = 4
-	STACK_SIZE   = 16384         ; стек каждого потока
-	ARRAY_SIZE   = COUNT * 8     ; каждое число занимает 8 байт
-	; Номер квантиля 0.75 в отсортированном массиве (нумерация с 0):
-	; k = ceil(0.75 * COUNT) - 1. Для 613 чисел k = 459.
-	QIDX         = (COUNT * 3 + 3) / 4 - 1
+	COUNT = 613
+	MAX_VALUE = 1000          ; числа от 0 до MAX_VALUE-1
+	THREADS = 4
+	STACK_SIZE = 16384         ; стек каждого потока
+	ARRAY_SIZE = COUNT * 8     ; каждое число занимает 8 байт
+	; Номер квантиля 0.75 в отсортированном массиве (нумерация с 0): Для 613 чисел k = 459.
+	QIDX = (COUNT * 3 + 3) / 4 - 1
 	; CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_PARENT|CLONE_THREAD|CLONE_IO
 	THREAD_FLAGS = 2147585792
 
@@ -205,27 +204,28 @@ thread_2:
 	cmp rcx, COUNT
 	jb .copy
 
-	; Сортировка вставками: каждый элемент сдвигаем влево,
-	; пока слева стоят большие числа
-	mov rcx, 1
+	; Пузырьковая сортировка копии массива.
+    mov r9, COUNT - 1        ; Последний индекс неотсортированной части
+
 .outer:
-	cmp rcx, COUNT
-	jae .sorted
-	mov rax, [rdi + rcx*8]   ; вставляемый элемент
-	mov rdx, rcx             ; место для вставки
+    xor r8, r8               ; Индекс левого элемента пары
+
 .inner:
-	cmp rdx, 0
-	je .insert
-	mov r8, [rdi + rdx*8 - 8]
-	cmp r8, rax
-	jbe .insert              ; слева число не больше - место найдено
-	mov [rdi + rdx*8], r8    ; сдвигаем большее число вправо
-	dec rdx
-	jmp .inner
-.insert:
-	mov [rdi + rdx*8], rax
-	inc rcx
-	jmp .outer
+    mov rax, [rdi + r8*8]   
+    mov rdx, [rdi + r8*8 + 8] 
+    cmp rax, rdx
+    jbe .next_pair           ; Если левый <= правого, обмен не нужен
+
+    mov [rdi + r8*8], rdx  
+    mov [rdi + r8*8 + 8], rax
+
+.next_pair:
+    inc r8
+    cmp r8, r9
+    jb .inner                ; Следующая пара, пока r8 < r9
+
+    dec r9             
+    jnz .outer               ; Новый проход, если осталось больше одного элемента
 .sorted:
 	mov rax, [rdi + QIDX*8]
 	mov rdi, msg_t2
@@ -294,8 +294,6 @@ thread_4:
 	call exit
 
 ; print_line - собирает в буфере строку "текст число\n" и печатает её
-; одним вызовом write, чтобы строки разных потоков не перемешались.
-; вход: rdi - текст, rax - число, rsi - буфер потока
 print_line:
 	push rax
 	xor rcx, rcx

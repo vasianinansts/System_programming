@@ -105,7 +105,7 @@ child:
 	mov rdi, [argv] ; Первый аргумент execve — путь из argv[0].
 	mov rsi, argv	; Второй аргумент — адрес массива argv.
 	mov rdx, [envp]	; Третий аргумент — сохранённый адрес массива окружения.
-	mov rax, 59              ; execve
+	mov rax, 59     ; execve
 	syscall
 
 	; если execve не смог запустить программу
