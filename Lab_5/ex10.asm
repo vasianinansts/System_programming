@@ -8,8 +8,8 @@ section ".data" writeable
     err_file_len = $ - err_file
 
 section ".bss" writeable
-    input_char rb 2
-    sentence_buf rb 4096 
+    input_char rb 1
+    sentence_buf rb 4096
 
 section ".text" executable
 
@@ -31,7 +31,7 @@ _start:
 
     ; Создаём выходной файл
     pop rdi                   ; argv[2] = имя выходного файла
-    mov rax, 2 
+    mov rax, 2
     mov rsi, 577              ; флаги O_WRONLY | O_CREAT | O_TRUNC
     mov rdx, 420              ; права доступа 0644 в восьмеричной системе счисления
     syscall
@@ -44,26 +44,26 @@ _start:
 
 read_loop:
     ; Читаем один символ
-    mov rax, 0 
-    mov rdi, r12   
-    mov rsi, input_char 
-    mov rdx, 2
+    mov rax, 0
+    mov rdi, r12
+    mov rsi, input_char
+    mov rdx, 1
     syscall
 
-    test rax, rax 
+    test rax, rax
     jle end_input
 
 
     test r9, r9               ; предложение только что закончилось?
     jz save_char              ; нет — просто сохраняем символ
 
-    cmp byte [input_char], ' ' 
+    cmp byte [input_char], ' '
     je write_separator
-    cmp byte [input_char], 9  
+    cmp byte [input_char], 9
     je write_separator
-    cmp byte [input_char], 10 
+    cmp byte [input_char], 10
     je write_separator
-    cmp byte [input_char], 13 
+    cmp byte [input_char], 13
     je write_separator
 
     xor r9, r9                ; началось новое предложение — сбрасываем флаг
@@ -73,7 +73,7 @@ save_char:
     mov rdi, sentence_buf     ; RDI = начало буфера предложения
     mov al, [input_char]      ; AL = прочитанный символ
     mov [rdi + r14], al       ; кладём его на позицию R14
-    inc r14 
+    inc r14
 
     ; Проверяем конец предложения
     cmp byte [input_char], '.'
@@ -87,30 +87,29 @@ save_char:
 
 write_separator:
     ; Записываем пробел или перенос строки без изменения
-    mov rax, 1   
-    mov rdi, r13    
-    mov rsi, input_char  
-    mov rdx, 2
+    mov rax, 1
+    mov rdi, r13
+    mov rsi, input_char
+    mov rdx, 1
     syscall
     jmp read_loop
 
 reverse_sentence:
     ; Выводим предложение в обратном порядке
-    mov r15, r14            
+    mov r15, r14
 
 reverse_loop:
     test r15, r15             ; дошли до начала?
     jz sentence_done
 
-    dec r15
     dec r15                           ; к предыдущему символу
-    mov al, [sentence_buf + r15]    
-    mov [input_char], al              
+    mov al, [sentence_buf + r15]
+    mov [input_char], al
 
-    mov rax, 1             
-    mov rdi, r13             
-    mov rsi, input_char       
-    mov rdx, 2
+    mov rax, 1
+    mov rdi, r13
+    mov rsi, input_char
+    mov rdx, 1
     syscall
 
     jmp reverse_loop
@@ -131,50 +130,49 @@ reverse_last:
     test r15, r15             ; дошли до начала?
     jz close_files
 
-    dec r15
-    dec r15                          ; к предыдущему символу
-    mov al, [sentence_buf + r15]   
-    mov [input_char], al           
+    dec r15                           ; к предыдущему символу
+    mov al, [sentence_buf + r15]
+    mov [input_char], al
 
-    mov rax, 1            
-    mov rdi, r13             
-    mov rsi, input_char     
-    mov rdx, 2
+    mov rax, 1
+    mov rdi, r13
+    mov rsi, input_char
+    mov rdx, 1
     syscall
 
     jmp reverse_last
 
 close_files:
-    mov rax, 3             
-    mov rdi, r12         
+    mov rax, 3
+    mov rdi, r12
     syscall
 
-    mov rax, 3         
-    mov rdi, r13     
+    mov rax, 3
+    mov rdi, r13
     syscall
 
-    mov rax, 60          
-    xor rdi, rdi        
+    mov rax, 60
+    xor rdi, rdi
     syscall
 
 error_file:
-    mov rax, 1          
-    mov rdi, 2             
-    mov rsi, err_file       
+    mov rax, 1
+    mov rdi, 2
+    mov rsi, err_file
     mov rdx, err_file_len
     syscall
 
-    mov rax, 60          
-    mov rdi, 1            
+    mov rax, 60
+    mov rdi, 1
     syscall
 
 error_args:
-    mov rax, 1         
-    mov rdi, 2         
-    mov rsi, err_args   
+    mov rax, 1
+    mov rdi, 2
+    mov rsi, err_args
     mov rdx, err_len
     syscall
 
-    mov rax, 60  
-    mov rdi, 1  
+    mov rax, 60
+    mov rdi, 1
     syscall
