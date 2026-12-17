@@ -57,9 +57,9 @@ receive:
 	cmp rax, 0
 	jle quit                 ; сервер закрыл соединение
 
-	cmp byte [sym], ASK
+	cmp byte [sym], ASK      ; И в лобби, и во время хода сервер запрашивает ответ одним байтом
 	je answer
-	cmp byte [sym], FINISH
+	cmp byte [sym], FINISH   ; Сервер присылает этот байт после результата партии
 	je quit
 
 	mov rax, 1               ; обычный символ - печатаем
@@ -78,7 +78,7 @@ answer:
 	syscall
 	cmp rax, 0
 	jle quit
-	mov rdx, rax             ; отправляем столько байт, сколько прочитали
+	mov rdx, 1               ; Отправляем только первый символ, например y или n
 	mov rax, 1               ; write(sock, input, rdx)
 	mov rdi, [sock]
 	mov rsi, input
