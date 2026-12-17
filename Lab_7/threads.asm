@@ -7,21 +7,19 @@ format ELF64
 
 	public _start
 
-	COUNT = 613
-	MAX_VALUE = 1000          ; числа от 0 до MAX_VALUE-1
+	COUNT = 10
 	THREADS = 4
 	STACK_SIZE = 16384         ; стек каждого потока
 	ARRAY_SIZE = COUNT * 8     ; каждое число занимает 8 байт
-	; Номер квантиля 0.75 в отсортированном массиве (нумерация с 0): Для 613 чисел k = 459.
+	; Индекс квантиля 0.75 в отсортированном массиве, нумерация с 0.
 	QIDX = (COUNT * 3 + 3) / 4 - 1
 	; CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_PARENT|CLONE_THREAD|CLONE_IO
 	THREAD_FLAGS = 2147585792
 
 	section '.data' writeable
 
-	urandom db "/dev/urandom", 0
 	msg_1   db "Массив из ", 0
-	msg_2   db " случайных чисел от 0 до 999 создан в куче", 0xa, 0
+	msg_2   db " чисел создан в куче", 0xa, 0
 	msg_t1  db "Поток 1. Количество чисел, сумма цифр которых кратна 3: ", 0
 	msg_t2  db "Поток 2. Квантиль 0.75: ", 0
 	msg_t3  db "Поток 3. Количество простых чисел: ", 0
@@ -64,33 +62,13 @@ _start:
 	cmp rax, rbx
 	jb mem_error             ; граница не сдвинулась - памяти нет
 
-	; Заполняем массив случайными байтами из /dev/urandom
-	mov rax, 2               ; open("/dev/urandom", O_RDONLY)
-	mov rdi, urandom
-	xor rsi, rsi
-	syscall
-	mov r15, rax
-	xor rax, rax             ; read(fd, array, ARRAY_SIZE)
-	mov rdi, r15
 	mov rsi, [array]
-	mov rdx, ARRAY_SIZE
-	syscall
-	mov rax, 3               ; close(fd)
-	mov rdi, r15
-	syscall
-
-	; Приводим каждое число к диапазону 0..999: остаток от деления
-	mov rsi, [array]
-	xor rcx, rcx
-	mov rbx, MAX_VALUE
-.mod:
-	mov rax, [rsi + rcx*8]
-	xor rdx, rdx
-	div rbx
-	mov [rsi + rcx*8], rdx
+	mov rcx, 1
+.fill:
+	mov [rsi + rcx*8 - 8], rcx
 	inc rcx
 	cmp rcx, COUNT
-	jb .mod
+	jbe .fill
 
 	mov rsi, msg_1
 	call print_str
