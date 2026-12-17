@@ -168,6 +168,6 @@ print_row:
 	cmp r12, NX
 	jb x_loop
 
-	; exit из libc, а не системный вызов: он сбрасывает буфер printf
+	; exit из libc, сбрасывает буфер printf
 	xor rdi, rdi
 	call exit
