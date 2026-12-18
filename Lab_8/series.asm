@@ -1,10 +1,5 @@
 ;1/4 * ln((1+x)/(1-x)) + 1/2 * arctg(x) = x + x^5/5 + x^9/9 + ... 
 ;+ x^(4n+1)/(4n+1) + ...,  |x| < 1
-;
-; Для нескольких x и точностей eps считаем, сколько членов ряда нужно,
-; чтобы сумма отличалась от точного значения меньше чем на eps.
-; Ряд считается на математическом сопроцессоре (FPU), точное значение -
-; через функции log и atan библиотеки math (как sqrt в лекции 14).
 
 format ELF64
 
@@ -23,17 +18,15 @@ format ELF64
 	xs      dq 0.1, 0.3, 0.5, 0.7, 0.9, 0.99, -0.5
 	epss    dq 1.0e-3, 1.0e-6, 1.0e-9, 1.0e-13
 	NE = ($ - epss) / 8     ; Количество значений точности
-	digits  dd 3, 6, 9, 13     ; Число знаков после запятой для каждой точности
-	assert ($ - digits) / 4 = NE
 	one     dq 1.0
 	half    dq 0.5
 	quarter dq 0.25
 	zero    dq 0.0
 
-	head    db "     x    точное значение        сумма ряда             точность   членов ряда", 0xa, 0
+	head    db "Значение x      Точность   Количество членов ряда", 0xa, 0
 	line    db 0xa, 0
-	row     db "%6.2f   %16.12f   %24.*f   %8.0e   %11ld", 0xa, 0
-	row_limit db "%6.2f   %16.12f   %24.*f   %8.0e   %11ld   точность не достигнута", 0xa, 0
+	row     db "%10.2f   %11.0e   %22ld", 0xa, 0
+	row_limit db "%10.2f   %11.0e   точность не достигнута за %ld членов", 0xa, 0
 
 	section '.bss' writeable
 
@@ -59,7 +52,7 @@ _start:
 	xor rax, rax
 	call printf
 
-	xor r12, r12             ; номер x
+	xor r12, r12             ; индекс текущего x
 x_loop:
 	mov rax, [xs + r12*8]
 	mov [x], rax
@@ -68,6 +61,7 @@ x_loop:
 	fld qword [one]
 	fsub qword [x]
 	fstp qword [tmp]         ; tmp = 1 - x
+
 	fld qword [one]
 	fadd qword [x]
 	fdiv qword [tmp]
@@ -83,6 +77,7 @@ x_loop:
 	fld qword [f]
 	fmul qword [half]
 	fstp qword [f]           ; f = arctg(x)/2
+
 	fld qword [tmp]
 	fmul qword [quarter]
 	fadd qword [f]
@@ -92,11 +87,13 @@ x_loop:
 	fld qword [x]
 	fmul qword [x]
 	fstp qword [x4]
+
 	fld qword [x4]
 	fmul qword [x4]
 	fstp qword [x4]
 
 	xor r13, r13             ; номер точности
+
 eps_loop:
 	mov rax, [epss + r13*8]
 	mov [eps], rax
@@ -116,6 +113,7 @@ term_loop:
 	mov [denom], rax
 	fild qword [denom]       ; целое 4n+1 -> вещественное
 	fstp qword [denomf]
+
 	fld qword [p]
 	fdiv qword [denomf]
 	fadd qword [s]
@@ -132,28 +130,26 @@ term_loop:
 	fabs
 	fsub qword [eps]
 	fstp qword [tmp]
-	; По стандарту IEEE 754 старший бит числа - знак. Если в памяти
-	; лежит отрицательное число, то как целое оно тоже отрицательно.
+
+
 	mov rax, [tmp]
 	test rax, rax
 	js found                 ; |s - f| < eps - точность достигнута
 
 	cmp r14, MAX_TERMS
 	jb term_loop
+
 	mov rdi, row_limit
 	jmp print_row
 
 found:
 	mov rdi, row
 print_row:
-	; printf(формат, x, f, знаки после запятой, сумма, eps, количество членов)
+	; printf(формат, x, eps, количество членов)
 	movq xmm0, [x]
-	movq xmm1, [f]
-	mov esi, [digits + r13*4]
-	movq xmm2, [s]
-	movq xmm3, [eps]
-	mov rdx, r14
-	mov eax, 4               ; используется 4 регистра xmm
+	movq xmm1, [eps]
+	mov rsi, r14
+	mov rax, 2               ; используется 2 регистра xmm
 	call printf
 
 	inc r13

@@ -1,6 +1,3 @@
-; Лабораторная работа 8, задание 1, вариант 6
-; Сервер игры «21 очко»
-
 format ELF64
 public _start
 
@@ -88,21 +85,22 @@ section '.bss' writeable
 
 section '.text' executable
 
+include 'func.asm'
 _start:
-    mov rax, 2                          ; открываем /dev/urandom
+    mov rax, 2                          ; open("/dev/urandom", O_RDONLY)
     mov rdi, urandom
     xor rsi, rsi
     syscall
     mov [rfd], rax
 
     mov rax, 41                         ; socket(AF_INET, SOCK_STREAM, TCP)
-    mov rdi, 2
-    mov rsi, 1
-    mov rdx, 6
+	mov rdi, 2   						; AF_INET
+	mov rsi, 1   						; SOCK_STREAM
+	mov rdx, 6   						; IPPROTO_TCP
     syscall
     cmp rax, 0
     jl socket_error
-    mov [sock], rax
+    mov [sock], rax						; дескриптор сокета
 
     mov eax, 54                         ; setsockopt(SOL_SOCKET, SO_REUSEADDR)
     mov rdi, [sock]
@@ -112,7 +110,7 @@ _start:
     mov r8d, 4
     syscall
 
-    mov rax, 49                         ; связываем сокет с портом
+    mov rax, 49                         ; bind(sock, &addr, addrlen) связываем сокет с портом
     mov rdi, [sock]
     mov rsi, addr
     mov rdx, addrlen
@@ -120,7 +118,7 @@ _start:
     cmp rax, 0
     jl socket_error
 
-    mov rax, 50                         ; переводим сокет в режим прослушивания
+    mov rax, 50                         ;listen(sock, 10) переводим сокет в режим прослушивания
     mov rdi, [sock]
     mov rsi, 10
     syscall
@@ -132,14 +130,14 @@ _start:
 
 ; Лобби обрабатывает один ответ на вопрос о старте и затем принимает следующее подключение
 accept_loop:
-    mov rax, 43                         ; ждём подключения игрока
+    mov rax, 43                         ; accept(sock, NULL, NULL) ждём подключения игрока
     mov rdi, [sock]
     xor rsi, rsi
     xor rdx, rdx
     syscall
     cmp rax, 0
     jl accept_loop
-    mov [client], rax
+    mov [client], rax 					; номер сокета игрока
 
     mov rsi, s_conn
     call print_str
@@ -160,13 +158,14 @@ accept_loop:
     call send_str
     jmp accept_loop
 
+; закрываем соединение с новым игроком, который хочет ждать, когда в лобби уже ждут максимум игроков
 .full:
     mov rsi, m_full
     call send_str
     mov rsi, ctrl_end
     call send_str
 .close_new:
-    mov eax, 3
+    mov eax, 3							;close(client)
     mov rdi, [client]
     syscall
     jmp accept_loop
@@ -184,6 +183,7 @@ accept_loop:
 socket_error:
     mov rsi, s_err
     call print_str
+
     mov eax, 60
     mov edi, 1
     syscall
@@ -254,6 +254,7 @@ play_game:
     jb .result
     ret
 
+; Раздаёт игроку две карты и обрабатывает его ответы до конца хода
 play_turn:
     mov qword [player_sum], 0
     mov rsi, m_turn
@@ -277,6 +278,7 @@ play_turn:
     shl rax, 1
     cmp [left], rax
     jbe .empty
+
     mov rsi, m_ask
     call ask_player
     cmp eax, -1
@@ -309,7 +311,7 @@ ask_player:
     test rax, rax
     js .disconnected
 .read:
-    xor eax, eax
+    xor eax, eax 						; read(client, answer, 1)
     mov rdi, [client]
     mov rsi, answer
     mov edx, 1
@@ -335,6 +337,7 @@ ask_player:
     add rsp, 8
     ret
 
+; Сравнивает очки игрока с очками банкира и сообщает результат
 send_result:
     mov rsi, m_score1
     call send_str
@@ -370,6 +373,7 @@ send_result:
     mov rsi, m_lose
     jmp send_str
 
+; Заполняет колоду из 36 карт и сбрасывает счётчик оставшихся карт
 new_deck:
     xor rcx, rcx
     mov rbx, 9
@@ -385,8 +389,9 @@ new_deck:
     mov qword [left], DECK_SIZE
     ret
 
+; Выбирает случайную карту из оставшихся и убирает её из колоды
 draw_card:
-    mov rax, 0                          ; читаем восемь случайных байтов
+    mov rax, 0                          ; read(rfd, rnd, 8)
     mov rdi, [rfd]
     mov rsi, rnd
     mov rdx, 8
@@ -405,6 +410,7 @@ draw_card:
     mov [deck + rdx], bl
     ret
 
+; Даёт игроку карту, начисляет очки и сообщает ему новую сумму
 player_take:
     call draw_card
     mov r13, rax
@@ -423,6 +429,7 @@ player_take:
     call send_str
     ret
 
+; Даёт банкиру карту и сообщает всем игрокам его новые очки
 dealer_take:
     call draw_card
     mov r13, rax
@@ -430,7 +437,8 @@ dealer_take:
     call broadcast
     mov rsi, [card_names + r13*8]
     call broadcast
-    movzx eax, byte [card_values + r13]
+    xor rax, rax
+	mov al, [card_values + r13]
     add [dealer_sum], rax
     mov rsi, m_sum
     call broadcast
@@ -460,6 +468,7 @@ broadcast:
     pop qword [client]
     ret
 
+; Отправляет строку через сокет текущего игрока
 send_str:
     mov rax, rsi
     call len_str
@@ -481,9 +490,8 @@ send_str:
 .done:
     ret
 
+; Преобразует число из rax в строку и отправляет её текущему игроку
 send_num:
     mov rsi, numbuf
     call number_str
     jmp send_str
-
-include 'func.asm'

@@ -1,9 +1,3 @@
-#   make           - собрать все программы
-#   make server    - собрать сервер игры
-#   make client    - собрать клиент игры
-#   make clean     - удалить результаты сборки
-# Игра: в одном терминале ./server, в другом ./client
-
 all: server client series
 
 server.o: server.asm func.asm
